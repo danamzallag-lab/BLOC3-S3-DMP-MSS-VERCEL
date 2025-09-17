@@ -1,0 +1,11 @@
+{
+  "name": "bloc3-s3-dmp-mss-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Déploiement Vercel - BLOC3 S3 DMP MSS (HTML statique)",
+  "scripts": {
+    "dev": "vercel dev --yes",
+    "build": "echo \"Static project—no build step\"",
+    "start": "npx http-server public -p 3000 -c-1"
+  }
+}

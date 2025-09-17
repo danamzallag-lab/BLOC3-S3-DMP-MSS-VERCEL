@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S3 - DP/DMP & MSS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #1a202c;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .slide-counter {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        }
+
+        .slide {
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            max-height: 700px;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .slide-content {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .card-content {
+            color: #4a5568;
+            line-height: 1.8;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, #48bb7815 0%, #38a16915 100%);
+            border-left: 4px solid #48bb78;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #f6ad5515 0%, #ed823715 100%);
+            border-left: 4px solid #f6ad55;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+
+        .navigation {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .footer {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 0.75rem 0;
+            padding-left: 2.5rem;
+            position: relative;
+            color: #4a5568;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .process-step {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .process-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #f6ad55 0%, #ed8237 100%);
+        }
+
+        .badge-info {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="header">
+            <h2>DP/DMP & Messagerie Sécurisée</h2>
+            <span class="slide-counter">Slide <span id="current">1</span> / 18</span>
+        </div>
+
+        <div class="main-content">
+            <!-- Slide 1: Titre -->
+            <div class="slide active">
+                <div style="text-align: center;">
+                    <div class="icon-circle" style="width: 120px; height: 120px; font-size: 3rem;">
+                        🔒
+                    </div>
+                    <h1 class="slide-title">DP/DMP & Messagerie Sécurisée</h1>
+                    <p style="font-size: 1.5rem; color: #718096; margin-bottom: 2rem;">
+                        Partie 3 - Séquence 3
+                    </p>
+                    <p style="font-size: 1.25rem; color: #4a5568;">
+                        Maîtriser les outils numériques de coordination
+                    </p>
+                    <div style="margin-top: 3rem;">
+                        <span class="badge">Dossier Pharmaceutique</span>
+                        <span class="badge badge-success">Dossier Médical Partagé</span>
+                        <span class="badge badge-info">MSSanté</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Vue d'ensemble -->
+            <div class="slide">
+                <h2 class="slide-title">3 Outils, 3 Missions</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="icon-circle">📋</div>
+                        <div class="card-title">Dossier Pharmaceutique</div>
+                        <div class="card-content">
+                            <p><strong>Historique 4 mois</strong></p>
+                            <p>Médicaments délivrés</p>
+                            <p>Prévention interactions</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle">🏥</div>
+                        <div class="card-title">DMP / Mon Espace Santé</div>
+                        <div class="card-content">
+                            <p><strong>Dossier médical complet</strong></p>
+                            <p>Documents partagés</p>
+                            <p>Coordination soins</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle">✉️</div>
+                        <div class="card-title">MSSanté</div>
+                        <div class="card-content">
+                            <p><strong>Messagerie sécurisée</strong></p>
+                            <p>Échanges professionnels</p>
+                            <p>Confidentialité garantie</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Dossier Pharmaceutique - Présentation -->
+            <div class="slide">
+                <h2 class="slide-title">Le Dossier Pharmaceutique</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">🎯 Objectifs</div>
+                        <ul class="feature-list">
+                            <li>Sécuriser la dispensation</li>
+                            <li>Éviter les interactions</li>
+                            <li>Prévenir la iatrogénie</li>
+                            <li>Améliorer l'observance</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 Chiffres clés</div>
+                        <div class="highlight-box">
+                            <p><strong>99,8%</strong> des officines équipées</p>
+                            <p><strong>46 millions</strong> de DP actifs</p>
+                            <p><strong>4 mois</strong> d'historique</p>
+                            <p><strong>30 secondes</strong> pour créer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: DP - Contenu -->
+            <div class="slide">
+                <h2 class="slide-title">Que contient le DP ?</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">✅ Inclus</div>
+                        <ul class="feature-list">
+                            <li>Médicaments remboursés</li>
+                            <li>Médicaments non remboursés</li>
+                            <li>Vaccins délivrés</li>
+                            <li>Dispositifs médicaux (certains)</li>
+                            <li>Allergies déclarées</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">❌ Non inclus</div>
+                        <div class="warning-box">
+                            <p>• Parapharmacie</p>
+                            <p>• Compléments alimentaires</p>
+                            <p>• Médicaments hospitaliers</p>
+                            <p>• Résultats d'analyses</p>
+                            <p>• Diagnostics médicaux</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: DP - Création et accès -->
+            <div class="slide">
+                <h2 class="slide-title">Créer et Accéder au DP</h2>
+                <div style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 2rem;">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <strong>Proposition</strong>
+                        <p style="color: #718096; margin-top: 0.5rem;">Informer le patient</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <strong>Consentement</strong>
+                        <p style="color: #718096; margin-top: 0.5rem;">Accord explicite</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <strong>Carte Vitale</strong>
+                        <p style="color: #718096; margin-top: 0.5rem;">Lecture CPS + CV</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <strong>Activation</strong>
+                        <p style="color: #718096; margin-top: 0.5rem;">Immédiate</p>
+                    </div>
+                </div>
+                <div class="success-box">
+                    <strong>💡 Bon à savoir :</strong> Le DP est gratuit, valable à vie et consultable dans toute pharmacie de France
+                </div>
+            </div>
+
+            <!-- Slide 6: DP - Utilisation pratique -->
+            <div class="slide">
+                <h2 class="slide-title">Utilisation du DP</h2>
+                <div class="card" style="width: 100%;">
+                    <div class="grid-3">
+                        <div style="text-align: center;">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                                🔍
+                            </div>
+                            <strong>Consultation</strong>
+                            <p style="color: #718096; margin-top: 0.5rem;">À chaque dispensation</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #f6ad55 0%, #ed8237 100%);">
+                                ⚠️
+                            </div>
+                            <strong>Alertes</strong>
+                            <p style="color: #718096; margin-top: 0.5rem;">Interactions, CI</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                                💾
+                            </div>
+                            <strong>Alimentation</strong>
+                            <p style="color: #718096; margin-top: 0.5rem;">Automatique</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 2rem;">
+                        <strong>⚡ Refus patient :</strong> Mentionner "refus DP" dans le dossier + vigilance accrue sur les interactions
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: DMP/Mon Espace Santé - Introduction -->
+            <div class="slide">
+                <h2 class="slide-title">DMP / Mon Espace Santé</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">🚀 Évolution 2022</div>
+                        <div class="card-content">
+                            <p><strong>Avant :</strong> DMP seul</p>
+                            <p><strong>Maintenant :</strong> Mon Espace Santé</p>
+                            <div class="success-box" style="margin-top: 1rem;">
+                                <p>• Messagerie sécurisée</p>
+                                <p>• Agenda santé</p>
+                                <p>• Documents</p>
+                                <p>• DMP intégré</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📈 Déploiement</div>
+                        <div class="card-content">
+                            <p><strong>65 millions</strong> de comptes créés</p>
+                            <p><strong>Automatique</strong> sauf opposition</p>
+                            <p><strong>Gratuit</strong> et sécurisé</p>
+                            <div class="highlight-box" style="margin-top: 1rem;">
+                                Activation nécessaire par le patient
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: DMP - Contenu -->
+            <div class="slide">
+                <h2 class="slide-title">Contenu du DMP</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-title">📄 Documents</div>
+                        <ul class="feature-list">
+                            <li>CR hospitalisation</li>
+                            <li>CR consultation</li>
+                            <li>Résultats examens</li>
+                            <li>Ordonnances</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">💊 Traitements</div>
+                        <ul class="feature-list">
+                            <li>Médicaments actuels</li>
+                            <li>Historique</li>
+                            <li>Vaccinations</li>
+                            <li>Allergies</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📋 Prévention</div>
+                        <ul class="feature-list">
+                            <li>Directives anticipées</li>
+                            <li>Personne confiance</li>
+                            <li>Don d'organes</li>
+                            <li>Entretiens pharma</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: DMP - Rôle du pharmacien -->
+            <div class="slide">
+                <h2 class="slide-title">Pharmacien & DMP</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">📥 Consultation</div>
+                        <ul class="feature-list">
+                            <li>Historique médical</li>
+                            <li>Allergies déclarées</li>
+                            <li>Traitements en cours</li>
+                            <li>Derniers examens</li>
+                            <li>CR hospitalisation</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📤 Alimentation</div>
+                        <ul class="feature-list">
+                            <li>Bilans de médication</li>
+                            <li>Plans pharmaceutiques</li>
+                            <li>CR entretiens</li>
+                            <li>Vaccinations réalisées</li>
+                            <li>Alertes iatrogénie</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="warning-box" style="margin-top: 2rem;">
+                    <strong>⚠️ Important :</strong> Toujours demander l'accord du patient avant consultation ou ajout de documents
+                </div>
+            </div>
+
+            <!-- Slide 10: Accès DMP en pratique -->
+            <div class="slide">
+                <h2 class="slide-title">Accéder au DMP</h2>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <strong>CPS</strong>
+                        <p style="color: #718096; font-size: 0.9rem;">Carte pro</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <strong>INS</strong>
+                        <p style="color: #718096; font-size: 0.9rem;">Identité patient</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <strong>Accord</strong>
+                        <p style="color: #718096; font-size: 0.9rem;">Consentement</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <strong>Connexion</strong>
+                        <p style="color: #718096; font-size: 0.9rem;">Via logiciel</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="success-box">
+                        <strong>✅ Cas d'usage :</strong>
+                        <p>• Nouveau patient</p>
+                        <p>• Polymédication</p>
+                        <p>• Sortie d'hospitalisation</p>
+                    </div>
+                    <div class="warning-box">
+                        <strong>🚫 Limites :</strong>
+                        <p>• Patient non activé</p>
+                        <p>• Espace masqué</p>
+                        <p>• Données incomplètes</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: MSSanté - Introduction -->
+            <div class="slide">
+                <h2 class="slide-title">Messagerie Sécurisée MSSanté</h2>
+                <div class="card" style="width: 100%; max-width: 800px; margin: 0 auto;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div class="icon-circle" style="width: 100px; height: 100px;">
+                            🔐
+                        </div>
+                    </div>
+                    <div class="card-title" style="text-align: center;">L'email sécurisé des professionnels de santé</div>
+                    <div class="grid-3" style="margin-top: 2rem;">
+                        <div style="text-align: center;">
+                            <span class="badge badge-success">Crypté</span>
+                            <p style="margin-top: 0.5rem;">Confidentialité totale</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <span class="badge badge-info">Tracé</span>
+                            <p style="margin-top: 0.5rem;">Preuve d'envoi</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <span class="badge badge-warning">Certifié</span>
+                            <p style="margin-top: 0.5rem;">Identité vérifiée</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: MSSanté - Usages -->
+            <div class="slide">
+                <h2 class="slide-title">Usages de MSSanté</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">📨 Communications possibles</div>
+                        <ul class="feature-list">
+                            <li>CR entretiens pharmaceutiques</li>
+                            <li>Alertes iatrogénie</li>
+                            <li>Questions thérapeutiques</li>
+                            <li>Bilans de médication</li>
+                            <li>Transmissions ordonnances</li>
+                            <li>Coordination équipe soins</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🚫 Interdictions</div>
+                        <div class="warning-box">
+                            <p><strong>Ne jamais envoyer :</strong></p>
+                            <p>• Via email personnel</p>
+                            <p>• SMS/WhatsApp</p>
+                            <p>• Réseaux sociaux</p>
+                            <p>• Email non sécurisé</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: MSSanté - Configuration -->
+            <div class="slide">
+                <h2 class="slide-title">Configurer MSSanté</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="step-number">1</div>
+                        <div class="card-title">Création BAL</div>
+                        <p>nom.prenom@pharmacie.mssante.fr</p>
+                        <p style="color: #718096; margin-top: 0.5rem;">Via opérateur agréé</p>
+                    </div>
+                    <div class="card">
+                        <div class="step-number">2</div>
+                        <div class="card-title">Authentification</div>
+                        <p>CPS ou e-CPS</p>
+                        <p style="color: #718096; margin-top: 0.5rem;">Identité certifiée</p>
+                    </div>
+                    <div class="card">
+                        <div class="step-number">3</div>
+                        <div class="card-title">Intégration</div>
+                        <p>Dans logiciel métier</p>
+                        <p style="color: #718096; margin-top: 0.5rem;">Ou webmail dédié</p>
+                    </div>
+                </div>
+                <div class="success-box" style="margin-top: 2rem;">
+                    <strong>💡 Astuce :</strong> Créez une BAL nominative ET une BAL d'établissement pour la continuité
+                </div>
+            </div>
+
+            <!-- Slide 14: Coordination pratique -->
+            <div class="slide">
+                <h2 class="slide-title">Coordination en pratique</h2>
+                <div class="card" style="width: 100%;">
+                    <div class="card-title" style="text-align: center; margin-bottom: 2rem;">Exemple : Patient sous AVK</div>
+                    <div style="display: flex; justify-content: space-around; align-items: center;">
+                        <div class="process-step">
+                            <div class="icon-circle" style="width: 60px; height: 60px;">📋</div>
+                            <strong>DP</strong>
+                            <p style="font-size: 0.9rem;">Vérifier historique</p>
+                        </div>
+                        <div style="font-size: 2rem; color: #667eea;">→</div>
+                        <div class="process-step">
+                            <div class="icon-circle" style="width: 60px; height: 60px;">🏥</div>
+                            <strong>DMP</strong>
+                            <p style="font-size: 0.9rem;">Consulter INR</p>
+                        </div>
+                        <div style="font-size: 2rem; color: #667eea;">→</div>
+                        <div class="process-step">
+                            <div class="icon-circle" style="width: 60px; height: 60px;">✉️</div>
+                            <strong>MSS</strong>
+                            <p style="font-size: 0.9rem;">Alerter médecin</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: Sécurité et RGPD -->
+            <div class="slide">
+                <h2 class="slide-title">Sécurité & RGPD</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">🔒 Obligations</div>
+                        <ul class="feature-list">
+                            <li>Hébergement agréé HDS</li>
+                            <li>Chiffrement données</li>
+                            <li>Traçabilité accès</li>
+                            <li>Consentement patient</li>
+                            <li>Droit rectification</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">⚖️ Responsabilités</div>
+                        <div class="warning-box">
+                            <p><strong>Pharmacien responsable de :</strong></p>
+                            <p>• Protection accès CPS</p>
+                            <p>• Usage proportionné</p>
+                            <p>• Secret professionnel</p>
+                            <p>• Information patient</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-top: 2rem;">
+                    <strong>Sanctions :</strong> Jusqu'à 5 ans d'emprisonnement et 300 000€ d'amende pour violation du secret médical
+                </div>
+            </div>
+
+            <!-- Slide 16: Cas pratiques -->
+            <div class="slide">
+                <h2 class="slide-title">Cas pratiques</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-title">🔴 Urgence</div>
+                        <p><strong>Situation :</strong> Interaction majeure détectée</p>
+                        <div class="success-box" style="margin-top: 1rem;">
+                            <p>1. Vérifier dans DP</p>
+                            <p>2. Consulter DMP</p>
+                            <p>3. MSS au médecin</p>
+                            <p>4. Appel si urgent</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🟡 Suivi</div>
+                        <p><strong>Situation :</strong> Entretien pharmaceutique</p>
+                        <div class="success-box" style="margin-top: 1rem;">
+                            <p>1. CR dans DMP</p>
+                            <p>2. MSS au médecin</p>
+                            <p>3. MAJ DP</p>
+                            <p>4. Planifier suite</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🟢 Routine</div>
+                        <p><strong>Situation :</strong> Nouveau patient</p>
+                        <div class="success-box" style="margin-top: 1rem;">
+                            <p>1. Créer/ouvrir DP</p>
+                            <p>2. Vérifier DMP actif</p>
+                            <p>3. Noter coordonnées</p>
+                            <p>4. Informer outils</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 17: Points clés -->
+            <div class="slide">
+                <h2 class="slide-title">Points clés à retenir</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="icon-circle">📋</div>
+                        <div class="card-title">DP</div>
+                        <ul class="feature-list">
+                            <li>4 mois historique</li>
+                            <li>Consultation systématique</li>
+                            <li>Prévention interactions</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle">🏥</div>
+                        <div class="card-title">DMP</div>
+                        <ul class="feature-list">
+                            <li>Vision globale patient</li>
+                            <li>Documents partagés</li>
+                            <li>Alimenter entretiens</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle">✉️</div>
+                        <div class="card-title">MSSanté</div>
+                        <ul class="feature-list">
+                            <li>Communication sécurisée</li>
+                            <li>Coordination équipe</li>
+                            <li>Traçabilité échanges</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-top: 2rem; text-align: center;">
+                    <strong style="font-size: 1.5rem;">🎯 Objectif : Sécurité maximale du patient</strong>
+                </div>
+            </div>
+
+            <!-- Slide 18: Conclusion -->
+            <div class="slide">
+                <h2 class="slide-title">Pharmacien connecté</h2>
+                <div style="text-align: center;">
+                    <div class="icon-circle" style="width: 150px; height: 150px; font-size: 4rem; margin-bottom: 2rem;">
+                        🚀
+                    </div>
+                    <p style="font-size: 1.5rem; margin-bottom: 3rem; color: #4a5568;">
+                        Maîtrisez les outils numériques pour une coordination optimale
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: 4rem;">
+                        <div>
+                            <div style="font-size: 3rem; font-weight: bold; color: #667eea;">100%</div>
+                            <p>Numérique</p>
+                        </div>
+                        <div>
+                            <div style="font-size: 3rem; font-weight: bold; color: #48bb78;">100%</div>
+                            <p>Sécurisé</p>
+                        </div>
+                        <div>
+                            <div style="font-size: 3rem; font-weight: bold; color: #f6ad55;">100%</div>
+                            <p>Tracé</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Précédent</button>
+            <div class="footer">© Contenu réalisé par le Docteur Dan Amzallag</div>
+            <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            if (n >= totalSlides) currentSlide = 0;
+            if (n < 0) currentSlide = totalSlides - 1;
+            
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

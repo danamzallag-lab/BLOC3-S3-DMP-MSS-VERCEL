@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/presentation-s3-dp-dmp-mss-light.html"
+    }
+  ]
+}
